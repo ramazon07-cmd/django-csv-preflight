@@ -1,0 +1,60 @@
+"""Read-only CSV validation."""
+import csv
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Issue:
+    line: int
+    message: str
+
+    def __str__(self):
+        return f"Line {self.line}: {self.message}"
+
+
+def validate(stream, *, required=(), unique=()):
+    """Return issues with physical start-line numbers. Column names are case-sensitive."""
+    required = tuple(dict.fromkeys(required))
+    unique = tuple(dict.fromkeys(unique))
+    reader = csv.reader(stream, strict=True)
+    issues = []
+    line = 1
+    try:
+        header = next(reader, [])
+        header = [column.strip().removeprefix("\ufeff") for column in header]
+        if not header or not any(header):
+            return [Issue(1, "Missing header")]
+        if any(not column for column in header):
+            return [Issue(1, "Blank column name")]
+        if len(header) != len(set(header)):
+            return [Issue(1, "Duplicate column name")]
+        for column in sorted(set(required + unique) - set(header)):
+            issues.append(Issue(1, f"Missing column: {column}"))
+        if issues:
+            return issues
+        lookup = {column: index for index, column in enumerate(header)}
+        seen = {column: {} for column in unique}
+
+        while True:
+            line = reader.line_num + 1
+            row = next(reader, None)
+            if row is None:
+                break
+            if not row:
+                continue
+            if len(row) != len(header):
+                issues.append(Issue(line, f"Expected {len(header)} cells; got {len(row)}"))
+                continue
+            for column in required:
+                if not row[lookup[column]].strip():
+                    issues.append(Issue(line, f"Required value is blank: {column}"))
+            for column in unique:
+                value = row[lookup[column]].strip()
+                if not value:
+                    continue
+                previous = seen[column].setdefault(value, line)
+                if previous != line:
+                    issues.append(Issue(line, f"Duplicate value in {column} (first seen on line {previous})"))
+    except csv.Error as exc:
+        issues.append(Issue(line, f"Invalid CSV: {exc}"))
+    return issues
