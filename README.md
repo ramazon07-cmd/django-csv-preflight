@@ -1,12 +1,16 @@
 # Django CSV Preflight
 
-Catch bad CSV rows before importing them. Report missing headers, blank required
-values, duplicate IDs, and malformed rows with their line numbers. This tool
-only reads files; it does not import data or write to a database.
+**Catch bad CSV rows before they reach your database.**
 
-## Try it without Django (Python 3.10+)
+Django CSV Preflight checks a CSV before you import it. It reports missing or duplicate headers, blank required values, duplicate IDs, and rows with the wrong number of fields. Each row-level issue points back to its physical line in the file.
+
+**Python 3.10+ · No dependencies for the standalone CLI · [MIT license](LICENSE)**
+
+## Try it in 30 seconds
 
 ```bash
+git clone https://github.com/ramazon07-cmd/django-csv-preflight.git
+cd django-csv-preflight
 python3 -m csvpreflight.cli examples/students.csv --required name --unique student_id
 ```
 
@@ -15,36 +19,46 @@ Line 3: Required value is blank: name
 Line 4: Duplicate value in student_id (first seen on line 2)
 ```
 
-Use `examples/valid.csv` in the same command for a passing example.
-Repeat `--required` or `--unique` for additional columns. Matching trims leading
-and trailing whitespace and is case-sensitive. Empty values are ignored by
-`--unique`; also use `--required` to reject them. The exit codes are 0 (valid),
-1 (validation issues), and 2 (file/encoding or command-line error).
+Try [examples/valid.csv](examples/valid.csv) with the same flags for a passing run.
 
-## Install in a Django project
+## Install
 
-From your Django project's active virtual environment, use the absolute path
-to this unpacked folder (the archive is not published to PyPI):
+In your project's virtual environment, install from GitHub. This package is not on PyPI.
 
 ```bash
-python -m pip install '/absolute/path/to/django-csv-preflight[django]'
+python -m pip install "git+https://github.com/ramazon07-cmd/django-csv-preflight.git"
+csv-preflight path/to/students.csv --required name --unique student_id
 ```
 
-Add `"csvpreflight"` to your project's `INSTALLED_APPS`, then run:
+### Use it with Django
 
 ```bash
-python manage.py csv_preflight students.csv --required name --unique student_id
+python -m pip install "django-csv-preflight[django] @ git+https://github.com/ramazon07-cmd/django-csv-preflight.git"
 ```
 
-No models or migrations are needed. Use synthetic CSVs in public issues.
-The tool checks file content only, not uniqueness against your database.
-
-## Tests
+Add `"csvpreflight"` to `INSTALLED_APPS`, then run:
 
 ```bash
-python3 -m unittest discover -s tests -v
+python manage.py csv_preflight path/to/students.csv --required name --unique student_id
 ```
 
-## License
+No models or migrations are needed. The command reads the file and reports issues; it does not import rows or check them against existing database records.
 
-MIT.
+## What gets checked
+
+| Check | Behavior |
+| --- | --- |
+| Headers | Reports duplicate headers and missing columns referenced by your rules. |
+| Required values | `--required name` rejects blank or whitespace-only names. |
+| Unique values | `--unique student_id` reports duplicates within the file. It skips blanks, so use `--required student_id` if blanks should fail too. |
+| Row shape | Reports rows with too few or too many fields. |
+
+Repeat `--required` and `--unique` to check more than one column. Values are trimmed before comparison, and matching is case-sensitive.
+
+**Exit codes:** `0` valid · `1` validation issues · `2` file, encoding, or command-line error.
+
+## Contributing
+
+Run the tests with `python3 -m unittest discover -s tests -v`. For bug reports, please include a small synthetic CSV, the command you ran, and the output you expected. Do not share real student or customer records.
+
+[Open an issue](https://github.com/ramazon07-cmd/django-csv-preflight/issues/new) · [Read the license](LICENSE)
