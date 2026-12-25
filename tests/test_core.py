@@ -18,7 +18,22 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(self.check("name\nAli\n", unique=["id"]), [Issue(1, "Missing column: id")])
 
     def test_duplicate_header(self):
-        self.assertEqual(self.check("id,id\n"), [Issue(1, "Duplicate column name")])
+        self.assertEqual(self.check("id,id\n"), [Issue(1, "Duplicate column name: id")])
+
+    def test_multiple_duplicate_headers(self):
+        self.assertEqual(
+            self.check("id,name,id,name\n"),
+            [
+                Issue(1, "Duplicate column name: id"),
+                Issue(1, "Duplicate column name: name"),
+            ],
+        )
+
+    def test_repeated_duplicate_header_reported_once(self):
+        self.assertEqual(
+            self.check("id,id,id\n"),
+            [Issue(1, "Duplicate column name: id")],
+        )
 
     def test_blank_and_duplicate(self):
         self.assertEqual(self.check("id,name\n1,Ali\n2, \n 1 ,Bob\n", required=["name"], unique=["id"]),

@@ -26,8 +26,20 @@ def validate(stream, *, required=(), unique=()):
             return [Issue(1, "Missing header")]
         if any(not column for column in header):
             return [Issue(1, "Blank column name")]
-        if len(header) != len(set(header)):
-            return [Issue(1, "Duplicate column name")]
+        seen_columns = set()
+        duplicate_columns = []
+        for column in header:
+            if column in seen_columns:
+                if column not in duplicate_columns:
+                    duplicate_columns.append(column)
+            else:
+                seen_columns.add(column)
+
+        if duplicate_columns:
+            return [
+                Issue(1, f"Duplicate column name: {column}")
+                for column in duplicate_columns
+            ]
         for column in sorted(set(required + unique) - set(header)):
             issues.append(Issue(1, f"Missing column: {column}"))
         if issues:
