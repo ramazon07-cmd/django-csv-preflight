@@ -22,7 +22,7 @@ class ValidationTests(unittest.TestCase):
 
     def test_multiple_duplicate_headers(self):
         self.assertEqual(
-            self.check("id,name,id,name\n"),
+            self.check("id,name,name,id\n"),
             [
                 Issue(1, "Duplicate column name: id"),
                 Issue(1, "Duplicate column name: name"),

@@ -38,7 +38,8 @@ def validate(stream, *, required=(), unique=()):
         if duplicate_columns:
             return [
                 Issue(1, f"Duplicate column name: {column}")
-                for column in duplicate_columns
+                for column in dict.fromkeys(header)
+                if column in duplicate_columns
             ]
         for column in sorted(set(required + unique) - set(header)):
             issues.append(Issue(1, f"Missing column: {column}"))
