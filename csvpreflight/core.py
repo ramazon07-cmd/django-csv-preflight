@@ -12,8 +12,13 @@ class Issue:
         return f"Line {self.line}: {self.message}"
 
 
-def validate(stream, *, required=(), unique=()):
-    """Return issues with physical start-line numbers. Column names are case-sensitive."""
+def validate(stream, *, required=(), unique=(), unique_if_present=(), checks=None):
+    """Return issues with physical start-line numbers. Column names are case-sensitive.
+
+    Columns in ``required`` and ``unique`` must be in the file. ``unique_if_present`` and
+    ``checks`` skip columns that are not. ``checks`` maps a column to a function that takes
+    a trimmed value, never a blank one, and returns a list of error messages.
+    """
     required = tuple(dict.fromkeys(required))
     unique = tuple(dict.fromkeys(unique))
     reader = csv.reader(stream, strict=True)
@@ -33,6 +38,8 @@ def validate(stream, *, required=(), unique=()):
         if issues:
             return issues
         lookup = {column: index for index, column in enumerate(header)}
+        unique = tuple(dict.fromkeys([*unique, *(column for column in unique_if_present if column in lookup)]))
+        checks = {column: check for column, check in (checks or {}).items() if column in lookup}
         seen = {column: {} for column in unique}
 
         while True:
@@ -55,6 +62,10 @@ def validate(stream, *, required=(), unique=()):
                 previous = seen[column].setdefault(value, line)
                 if previous != line:
                     issues.append(Issue(line, f"Duplicate value in {column} (first seen on line {previous})"))
+            for column, find_errors in checks.items():
+                value = row[lookup[column]].strip()
+                if value:
+                    issues.extend(Issue(line, f"Invalid value in {column}: {error}") for error in find_errors(value))
     except csv.Error as exc:
         issues.append(Issue(line, f"Invalid CSV: {exc}"))
     return issues
