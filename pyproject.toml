@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,19 @@ version = "0.1.0"
 description = "Validate CSV columns, required values and unique keys before import."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["csv", "django", "import", "validation"]
+classifiers = [
+    "Environment :: Console",
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Source = "https://github.com/ramazon07-cmd/django-csv-preflight"
+Issues = "https://github.com/ramazon07-cmd/django-csv-preflight/issues"
 
 [project.optional-dependencies]
 django = ["Django>=4.2"]
