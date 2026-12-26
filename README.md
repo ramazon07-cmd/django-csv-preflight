@@ -21,6 +21,17 @@ Line 4: Duplicate value in student_id (first seen on line 2)
 
 Try [examples/valid.csv](examples/valid.csv) with the same flags for a passing run.
 
+## Example files
+
+| File | Command | Output |
+| --- | --- | --- |
+| [students.csv](examples/students.csv) | `python3 -m csvpreflight.cli examples/students.csv --required name --unique student_id` | `Line 3: Required value is blank: name`<br>`Line 4: Duplicate value in student_id (first seen on line 2)` |
+| [valid.csv](examples/valid.csv) | `python3 -m csvpreflight.cli examples/valid.csv --required name --unique student_id` | `CSV passed.` |
+| [duplicate_headers.csv](examples/duplicate_headers.csv) | `python3 -m csvpreflight.cli examples/duplicate_headers.csv` | `Line 1: Duplicate column name` |
+| [blank_column_name.csv](examples/blank_column_name.csv) | `python3 -m csvpreflight.cli examples/blank_column_name.csv` | `Line 1: Blank column name` |
+| [row_field_counts.csv](examples/row_field_counts.csv) | `python3 -m csvpreflight.cli examples/row_field_counts.csv` | `Line 2: Expected 2 cells; got 1`<br>`Line 3: Expected 2 cells; got 3` |
+| [unclosed_quote.csv](examples/unclosed_quote.csv) | `python3 -m csvpreflight.cli examples/unclosed_quote.csv` | `Line 2: Invalid CSV: unexpected end of data` |
+
 ## Install
 
 In your project's virtual environment, install from GitHub. This package is not on PyPI.
