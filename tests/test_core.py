@@ -49,3 +49,6 @@ class ValidationTests(unittest.TestCase):
     def test_unique_if_present(self):
         self.assertEqual(self.check("id\n1\n1\n", unique_if_present=["id", "email"]),
                          [Issue(3, "Duplicate value in id (first seen on line 2)")])
+
+    def test_byte_order_mark_is_not_part_of_first_column(self):
+        self.assertEqual(self.check("\ufeffid,name\n1,Ali\n", required=["id"], unique=["id"]), [])
