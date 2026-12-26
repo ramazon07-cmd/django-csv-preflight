@@ -12,9 +12,9 @@ def add_arguments(parser):
     parser.add_argument("--unique", action="append", default=[], metavar="COLUMN")
 
 
-def check(path, required, unique):
+def check(path, **rules):
     with path.open(encoding="utf-8-sig", newline="") as stream:
-        return validate(stream, required=required, unique=unique)
+        return validate(stream, **rules)
 
 
 def main(argv=None):
@@ -22,7 +22,7 @@ def main(argv=None):
     add_arguments(parser)
     args = parser.parse_args(argv)
     try:
-        issues = check(args.path, args.required, args.unique)
+        issues = check(args.path, required=args.required, unique=args.unique)
     except (OSError, UnicodeError) as exc:
         print(f"Could not read CSV: {exc}", file=sys.stderr)
         return 2

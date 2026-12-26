@@ -36,3 +36,16 @@ class ValidationTests(unittest.TestCase):
         issues = self.check('id,name\n1,"oops')
         self.assertEqual(issues[0].line, 2)
         self.assertTrue(issues[0].message.startswith("Invalid CSV"))
+
+    def test_check_reports_invalid_value(self):
+        checks = {"grade": lambda value: [] if value.isdigit() else ["not a number"]}
+        self.assertEqual(self.check("id,grade\n1, 9 \n2,ninth\n", checks=checks),
+                         [Issue(3, "Invalid value in grade: not a number")])
+
+    def test_check_skips_blank_value_and_absent_column(self):
+        checks = dict.fromkeys(["grade", "email"], lambda value: ["should not run"])
+        self.assertEqual(self.check("id,grade\n1, \n", checks=checks), [])
+
+    def test_unique_if_present(self):
+        self.assertEqual(self.check("id\n1\n1\n", unique_if_present=["id", "email"]),
+                         [Issue(3, "Duplicate value in id (first seen on line 2)")])
