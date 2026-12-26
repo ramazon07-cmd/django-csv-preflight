@@ -74,6 +74,8 @@ Foreign keys, rules across several fields, and columns that match no field are n
 
 Repeat `--required` and `--unique` to check more than one column. Values are trimmed before comparison, and matching is case-sensitive.
 
+Add `--max-issues 3` to print only the first 3 issues, followed by a line like `237 more issue(s) not shown.` The whole file is still checked, and the exit code stays the same.
+
 **Exit codes:** `0` valid · `1` validation issues · `2` file, encoding, or command-line error.
 
 ## Contributing

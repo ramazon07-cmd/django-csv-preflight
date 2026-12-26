@@ -1,7 +1,7 @@
 from django.apps import apps
 from django.core.management.base import BaseCommand, CommandError
 
-from csvpreflight.cli import add_arguments, check
+from csvpreflight.cli import add_arguments, check, print_issues
 from csvpreflight.model_rules import rules_from_model
 
 
@@ -27,8 +27,7 @@ class Command(BaseCommand):
             issues = check(options["path"], unique=options["unique"], **rules)
         except (OSError, UnicodeError) as exc:
             raise CommandError(f"Could not read CSV: {exc}", returncode=2) from exc
-        for issue in issues:
-            self.stderr.write(str(issue))
+        print_issues(issues, self.stderr.write, options["max_issues"])
         if issues:
             raise CommandError(f"{len(issues)} issue(s) found.")
         self.stdout.write("CSV passed.")
