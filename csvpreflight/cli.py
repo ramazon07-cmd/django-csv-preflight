@@ -1,6 +1,7 @@
 """Standalone command-line interface and shared Django command options."""
 import argparse
 import sys
+from importlib import metadata
 from pathlib import Path
 
 from .core import validate
@@ -19,6 +20,11 @@ def check(path, **rules):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Check a CSV without importing it.")
+    try:
+        version = metadata.version("django-csv-preflight")
+    except metadata.PackageNotFoundError:
+        version = "unknown"
+    parser.add_argument("--version", action="version", version=version)
     add_arguments(parser)
     args = parser.parse_args(argv)
     try:
