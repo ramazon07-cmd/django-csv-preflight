@@ -2,7 +2,7 @@
 
 **Catch bad CSV rows before they reach your database.**
 
-Django CSV Preflight checks a CSV before you import it. It reports missing or duplicate headers, blank required values, duplicate IDs, and rows with the wrong number of fields. Each row-level issue points back to its physical line in the file.
+Django CSV Preflight checks a CSV before you import it. It reports missing or duplicate headers, blank required values, duplicate IDs, and rows with the wrong number of fields. Each row-level issue points back to its physical line in the file. In a Django project it can also take the rules from your model.
 
 **Python 3.10+ · No dependencies for the standalone CLI · [MIT license](LICENSE)**
 
@@ -43,6 +43,25 @@ python manage.py csv_preflight path/to/students.csv --required name --unique stu
 ```
 
 No models or migrations are needed. The command reads the file and reports issues; it does not import rows or check them against existing database records.
+
+### Take the rules from a model
+
+Add `--model` to use the rules you already wrote in a Django model:
+
+```bash
+python manage.py csv_preflight path/to/students.csv --model school.Student
+```
+
+```text
+Line 3: Required value is blank: name
+Line 4: Invalid value in grade: “ninth” value must be an integer.
+Line 5: Duplicate value in student_id (first seen on line 2)
+Line 5: Invalid value in language: Value 'xx' is not a valid choice.
+```
+
+Each column is checked against the field with the same name: its type, maximum length, choices, validators, and `unique=True`. A column can be left out if its field allows blanks or has a default. Use `--required` and `--unique` for anything the model does not cover.
+
+Foreign keys, rules across several fields, and columns that match no field are not checked. The command itself does not query the database. Django writes the "Invalid value" messages and some of them repeat the value from the file, so treat the output like the data itself.
 
 ## What gets checked
 
