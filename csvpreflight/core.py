@@ -12,7 +12,7 @@ class Issue:
         return f"Line {self.line}: {self.message}"
 
 
-def validate(stream, *, required=(), unique=(), unique_if_present=(), checks=None):
+def validate(stream, *, required=(), unique=(), unique_if_present=(), checks=None, delimiter=","):
     """Return issues with physical start-line numbers. Column names are case-sensitive.
 
     Columns in ``required`` and ``unique`` must be in the file. ``unique_if_present`` and
@@ -21,7 +21,7 @@ def validate(stream, *, required=(), unique=(), unique_if_present=(), checks=Non
     """
     required = tuple(dict.fromkeys(required))
     unique = tuple(dict.fromkeys(unique))
-    reader = csv.reader(stream, strict=True)
+    reader = csv.reader(stream, delimiter=delimiter, strict=True)
     issues = []
     line = 1
     try:

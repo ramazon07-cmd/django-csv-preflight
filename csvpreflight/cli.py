@@ -7,15 +7,24 @@ from pathlib import Path
 from .core import validate
 
 
+class InvalidDelimiter(ValueError):
+    """The delimiter option is not a single character or tab."""
+
+
 def add_arguments(parser):
     parser.add_argument("path", type=Path, help="UTF-8 CSV to check")
     parser.add_argument("--required", action="append", default=[], metavar="COLUMN")
     parser.add_argument("--unique", action="append", default=[], metavar="COLUMN")
+    parser.add_argument("--delimiter", default=",", help="Field separator: one character or tab (default: comma)")
 
 
-def check(path, **rules):
+def check(path, *, delimiter=",", **rules):
+    if delimiter == "tab":
+        delimiter = "\t"
+    if not isinstance(delimiter, str) or len(delimiter) != 1:
+        raise InvalidDelimiter("Delimiter must be one character or the word tab.")
     with path.open(encoding="utf-8-sig", newline="") as stream:
-        return validate(stream, **rules)
+        return validate(stream, delimiter=delimiter, **rules)
 
 
 def main(argv=None):
@@ -28,7 +37,10 @@ def main(argv=None):
     add_arguments(parser)
     args = parser.parse_args(argv)
     try:
-        issues = check(args.path, required=args.required, unique=args.unique)
+        issues = check(args.path, required=args.required, unique=args.unique, delimiter=args.delimiter)
+    except InvalidDelimiter as exc:
+        print(exc, file=sys.stderr)
+        return 2
     except (OSError, UnicodeError) as exc:
         print(f"Could not read CSV: {exc}", file=sys.stderr)
         return 2
