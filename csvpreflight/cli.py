@@ -1,5 +1,6 @@
 """Standalone command-line interface and shared Django command options."""
 import argparse
+import io
 import sys
 from importlib import metadata
 from pathlib import Path
@@ -8,12 +9,18 @@ from .core import validate
 
 
 def add_arguments(parser):
-    parser.add_argument("path", type=Path, help="UTF-8 CSV to check")
+    parser.add_argument("path", type=Path, help="UTF-8 CSV to check, or - for standard input")
     parser.add_argument("--required", action="append", default=[], metavar="COLUMN")
     parser.add_argument("--unique", action="append", default=[], metavar="COLUMN")
 
 
 def check(path, **rules):
+    if str(path) == "-":
+        stream = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8-sig", newline="")
+        try:
+            return validate(stream, **rules)
+        finally:
+            stream.detach()
     with path.open(encoding="utf-8-sig", newline="") as stream:
         return validate(stream, **rules)
 

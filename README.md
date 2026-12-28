@@ -21,6 +21,12 @@ Line 4: Duplicate value in student_id (first seen on line 2)
 
 Try [examples/valid.csv](examples/valid.csv) with the same flags for a passing run.
 
+Use `-` to read from standard input instead of a file:
+
+```bash
+cat examples/students.csv | python3 -m csvpreflight.cli - --required name --unique student_id
+```
+
 ## Install
 
 In your project's virtual environment, install from GitHub. This package is not on PyPI.
