@@ -12,7 +12,7 @@ class Issue:
         return f"Line {self.line}: {self.message}"
 
 
-def validate(stream, *, required=(), unique=(), unique_if_present=(), checks=None):
+def validate(stream, *, required=(), unique=(), unique_if_present=(), checks=None, normalize=None):
     """Return issues with physical start-line numbers. Column names are case-sensitive.
 
     Columns in ``required`` and ``unique`` must be in the file. ``unique_if_present`` and
@@ -59,7 +59,8 @@ def validate(stream, *, required=(), unique=(), unique_if_present=(), checks=Non
                 value = row[lookup[column]].strip()
                 if not value:
                     continue
-                previous = seen[column].setdefault(value, line)
+                key = (normalize or {}).get(column, str)(value)
+                previous = seen[column].setdefault(key, line)
                 if previous != line:
                     issues.append(Issue(line, f"Duplicate value in {column} (first seen on line {previous})"))
             for column, find_errors in checks.items():

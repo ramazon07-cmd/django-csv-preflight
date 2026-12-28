@@ -15,12 +15,20 @@ def rules_from_model(model):
         "required": [field.name for field in fields if _is_required(field)],
         "unique_if_present": [field.name for field in fields if field.unique],
         "checks": {field.name: partial(_find_errors, field) for field in fields},
+        "normalize": {field.name: partial(_normalize, field) for field in fields if field.unique},
     }
 
 
 def _is_required(field):
     has_db_default = getattr(field, "db_default", NOT_PROVIDED) is not NOT_PROVIDED  # Django 5.0+
     return field.editable and not (field.blank or field.has_default() or has_db_default)
+
+
+def _normalize(field, value):
+    try:
+        return field.to_python(value)
+    except (ValidationError, TypeError, ValueError):
+        return value  # The check for this column reports the bad value.
 
 
 def _find_errors(field, value):
