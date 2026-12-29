@@ -58,7 +58,7 @@ class DelimiterTests(unittest.TestCase):
         self.assertIn("Line 3: Duplicate value in id (first seen on line 2)", errors)
 
     def test_invalid_delimiters_exit_two(self):
-        for delimiter in (";;", "", "tabs"):
+        for delimiter in (";;", "", "tabs", '"', "\n", "\r", "\r\n"):
             with self.subTest(delimiter=delimiter):
                 status, stdout, errors = self.run_cli("id,name\n1,Demo\n", "--delimiter", delimiter)
                 self.assertEqual((status, stdout), (2, ""))
@@ -84,8 +84,9 @@ class DelimiterTests(unittest.TestCase):
                 call_command("csv_preflight", str(self.path), "--required", "name", *argument, stdout=output)
                 self.assertEqual(output.getvalue(), "CSV passed.\n")
                 self.assertEqual(self.path.read_text(encoding="utf-8"), contents)
-        for delimiter in (";;", ""):
-            with self.subTest(delimiter=delimiter), self.assertRaises(CommandError) as raised:
-                call_command("csv_preflight", str(self.path), delimiter=delimiter)
-            self.assertEqual(raised.exception.returncode, 2)
-            self.assertIn("Delimiter must be one character or the word tab", str(raised.exception))
+        for delimiter in (";;", "", '"', "\n", "\r", "\r\n"):
+            with self.subTest(delimiter=delimiter):
+                with self.assertRaises(CommandError) as raised:
+                    call_command("csv_preflight", str(self.path), delimiter=delimiter)
+                self.assertEqual(raised.exception.returncode, 2)
+                self.assertIn("Delimiter must be one character or the word tab", str(raised.exception))

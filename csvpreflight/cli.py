@@ -8,7 +8,7 @@ from .core import validate
 
 
 class InvalidDelimiter(ValueError):
-    """The delimiter option is not a single character or tab."""
+    """The delimiter option is not a supported separator."""
 
 
 def add_arguments(parser):
@@ -21,7 +21,7 @@ def add_arguments(parser):
 def check(path, *, delimiter=",", **rules):
     if delimiter == "tab":
         delimiter = "\t"
-    if not isinstance(delimiter, str) or len(delimiter) != 1:
+    if not isinstance(delimiter, str) or len(delimiter) != 1 or delimiter in ('"', "\n", "\r"):
         raise InvalidDelimiter("Delimiter must be one character or the word tab.")
     with path.open(encoding="utf-8-sig", newline="") as stream:
         return validate(stream, delimiter=delimiter, **rules)

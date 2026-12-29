@@ -79,7 +79,7 @@ csv-preflight semicolon.csv --delimiter ";" --required name
 python manage.py csv_preflight tab-separated.csv --delimiter tab --required name
 ```
 
-The delimiter must be a single character or the word `tab`; other values are command-line errors (exit code `2`).
+The delimiter must be a single character or the word `tab`. Double quotes and line breaks are not supported as delimiters. Other invalid values are also command-line errors (exit code `2`).
 
 Repeat `--required` and `--unique` to check more than one column. Values are trimmed before comparison, and matching is case-sensitive.
 
