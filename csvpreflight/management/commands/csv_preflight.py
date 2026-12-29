@@ -1,7 +1,7 @@
 from django.apps import apps
 from django.core.management.base import BaseCommand, CommandError
 
-from csvpreflight.cli import add_arguments, check
+from csvpreflight.cli import InvalidDelimiter, add_arguments, check
 from csvpreflight.model_rules import rules_from_model
 
 
@@ -24,7 +24,9 @@ class Command(BaseCommand):
         rules = rules_from_model(get_model(options["model"])) if options["model"] else {}
         rules["required"] = [*options["required"], *rules.get("required", [])]
         try:
-            issues = check(options["path"], unique=options["unique"], **rules)
+            issues = check(options["path"], unique=options["unique"], delimiter=options["delimiter"], **rules)
+        except InvalidDelimiter as exc:
+            raise CommandError(str(exc), returncode=2) from exc
         except (OSError, UnicodeError) as exc:
             raise CommandError(f"Could not read CSV: {exc}", returncode=2) from exc
         for issue in issues:

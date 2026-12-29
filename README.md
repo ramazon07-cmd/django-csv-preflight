@@ -72,6 +72,15 @@ Foreign keys, rules across several fields, and columns that match no field are n
 | Unique values | `--unique student_id` reports duplicates within the file. It skips blanks, so use `--required student_id` if blanks should fail too. |
 | Row shape | Reports rows with too few or too many fields. |
 
+Both the standalone CLI and the Django command assume comma-separated files by default. For other separators, pass `--delimiter ";"` or `--delimiter tab` for tabs:
+
+```bash
+csv-preflight semicolon.csv --delimiter ";" --required name
+python manage.py csv_preflight tab-separated.csv --delimiter tab --required name
+```
+
+The delimiter must be a single character or the word `tab`. Double quotes and line breaks are not supported as delimiters. Other invalid values are also command-line errors (exit code `2`).
+
 Repeat `--required` and `--unique` to check more than one column. Values are trimmed before comparison, and matching is case-sensitive.
 
 **Exit codes:** `0` valid · `1` validation issues · `2` file, encoding, or command-line error.
