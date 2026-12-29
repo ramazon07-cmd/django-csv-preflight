@@ -26,9 +26,11 @@ def _is_required(field):
 
 def _normalize(field, value):
     try:
-        return field.to_python(value)
+        key = field.to_python(value)
+        hash(key)  # A list, such as from ArrayField, cannot be a dictionary key.
     except (ValidationError, TypeError, ValueError):
-        return value  # The check for this column reports the bad value.
+        return value  # Compare the text; the check for this column reports bad values.
+    return key
 
 
 def _find_errors(field, value):
