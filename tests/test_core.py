@@ -29,6 +29,12 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(self.check('id,name\n1,"Ali\nVali"\n2,\n', required=["name"]),
                          [Issue(4, "Required value is blank: name")])
 
+    def test_windows_line_endings_keep_row_numbers(self):
+        self.assertEqual(
+            self.check('id,name\r\n1,"Ali\r\nVali"\r\n2,\r\n', required=["name"]),
+            [Issue(4, "Required value is blank: name")],
+        )
+
     def test_malformed_row(self):
         self.assertEqual(self.check("id,name\n1\n"), [Issue(2, "Expected 2 cells; got 1")])
 
