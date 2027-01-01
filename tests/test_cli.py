@@ -1,10 +1,29 @@
 import io
+import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from importlib import metadata
+from pathlib import Path
 from unittest.mock import patch
 
 from csvpreflight.cli import main
+
+
+class UniqueCliTests(unittest.TestCase):
+    def test_ignore_case_flag(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "emails.csv"
+            path.write_text("email\nAli@example.com\nali@example.com\n", encoding="utf-8")
+            for flags, expected in [([], 0), (["--ignore-case"], 1)]:
+                with self.subTest(flags=flags):
+                    stdout, stderr = io.StringIO(), io.StringIO()
+                    with redirect_stdout(stdout), redirect_stderr(stderr):
+                        result = main([str(path), "--unique", "email", *flags])
+                    self.assertEqual(result, expected)
+                    if expected:
+                        self.assertIn("Duplicate value in email", stderr.getvalue())
+                    else:
+                        self.assertEqual(stdout.getvalue(), "CSV passed.\n")
 
 
 class VersionTests(unittest.TestCase):

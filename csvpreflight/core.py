@@ -12,12 +12,13 @@ class Issue:
         return f"Line {self.line}: {self.message}"
 
 
-def validate(stream, *, required=(), unique=(), unique_if_present=(), checks=None, normalize=None):
+def validate(stream, *, required=(), unique=(), unique_if_present=(), checks=None, normalize=None, ignore_case=False):
     """Return issues with physical start-line numbers. Column names are case-sensitive.
 
     Columns in ``required`` and ``unique`` must be in the file. ``unique_if_present`` and
     ``checks`` skip columns that are not. ``checks`` maps a column to a function that takes
     a trimmed value, never a blank one, and returns a list of error messages.
+    With ``ignore_case``, string uniqueness keys are compared using casefold().
     """
     required = tuple(dict.fromkeys(required))
     unique = tuple(dict.fromkeys(unique))
@@ -73,6 +74,8 @@ def validate(stream, *, required=(), unique=(), unique_if_present=(), checks=Non
                 if not value:
                     continue
                 key = (normalize or {}).get(column, str)(value)
+                if ignore_case and isinstance(key, str):
+                    key = key.casefold()
                 previous = seen[column].setdefault(key, line)
                 if previous != line:
                     issues.append(Issue(line, f"Duplicate value in {column} (first seen on line {previous})"))

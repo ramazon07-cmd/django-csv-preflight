@@ -24,7 +24,7 @@ class Command(BaseCommand):
         rules = rules_from_model(get_model(options["model"])) if options["model"] else {}
         rules["required"] = [*options["required"], *rules.get("required", [])]
         try:
-            issues = check(options["path"], unique=options["unique"], **rules)
+            issues = check(options["path"], unique=options["unique"], ignore_case=options["ignore_case"], **rules)
         except (OSError, UnicodeError) as exc:
             raise CommandError(f"Could not read CSV: {exc}", returncode=2) from exc
         for issue in issues:

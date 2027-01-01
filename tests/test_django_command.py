@@ -54,3 +54,13 @@ class DjangoCommandTests(unittest.TestCase):
         error = self.run_failing_command()
         self.assertIn("Could not read CSV", str(error))
         self.assertEqual(error.returncode, 2)
+
+    def test_ignore_case_is_forwarded(self):
+        self.path.write_text("email\nAli@example.com\nali@example.com\n", encoding="utf-8")
+        self.run_command(unique=["email"])
+        self.assertEqual(self.stdout.getvalue(), "CSV passed.\n")
+        self.stdout.truncate(0)
+        self.stdout.seek(0)
+        error = self.run_failing_command(unique=["email"], ignore_case=True)
+        self.assertEqual(str(error), "1 issue(s) found.")
+        self.assertIn("Duplicate value in email", self.stderr.getvalue())

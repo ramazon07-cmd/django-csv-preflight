@@ -83,7 +83,13 @@ Foreign keys, rules across several fields, and columns that match no field are n
 | Unique values | `--unique student_id` reports duplicates within the file. It skips blanks, so use `--required student_id` if blanks should fail too. |
 | Row shape | Reports rows with too few or too many fields. |
 
-Repeat `--required` and `--unique` to check more than one column. Values are trimmed before comparison, and matching is case-sensitive.
+Repeat `--required` and `--unique` to check more than one column. Values are trimmed before comparison, and matching is case-sensitive by default.
+Use `--ignore-case` to compare unique string values with Unicode case folding. Column names remain case-sensitive.
+
+```sh
+python3 -m csvpreflight.cli emails.csv --unique email --ignore-case
+python manage.py csv_preflight emails.csv --unique email --ignore-case
+```
 
 **Exit codes:** `0` valid · `1` validation issues · `2` file, encoding, or command-line error.
 

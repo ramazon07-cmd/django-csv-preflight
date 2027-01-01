@@ -8,6 +8,17 @@ class ValidationTests(unittest.TestCase):
     def check(self, text, **kwargs):
         return validate(io.StringIO(text, newline=""), **kwargs)
 
+    def test_unique_ignore_case_is_optional_and_keeps_headers_case_sensitive(self):
+        csv = "Email\nAli@example.com\n ali@example.com \nStraße\nSTRASSE\n"
+        self.assertEqual(self.check(csv, unique=["Email"]), [])
+        self.assertEqual(
+            self.check(csv, unique=["Email"], ignore_case=True),
+            [Issue(3, "Duplicate value in Email (first seen on line 2)"),
+             Issue(5, "Duplicate value in Email (first seen on line 4)")],
+        )
+        self.assertEqual(self.check(csv, unique=["email"], ignore_case=True),
+                         [Issue(1, "Missing column: email")])
+
     def test_valid(self):
         self.assertEqual(self.check("id,name\n1,Ali\n", required=["name"], unique=["id"]), [])
 

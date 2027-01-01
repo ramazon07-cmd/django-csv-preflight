@@ -13,6 +13,8 @@ def add_arguments(parser):
                         help="Report blank values in this column. Repeat for more columns.")
     parser.add_argument("--unique", action="append", default=[], metavar="COLUMN",
                         help="Report duplicate values in this column. Repeat for more columns.")
+    parser.add_argument("--ignore-case", action="store_true",
+                        help="Compare unique values without regard to letter case.")
 
 
 def check(path, **rules):
@@ -30,7 +32,7 @@ def main(argv=None):
     add_arguments(parser)
     args = parser.parse_args(argv)
     try:
-        issues = check(args.path, required=args.required, unique=args.unique)
+        issues = check(args.path, required=args.required, unique=args.unique, ignore_case=args.ignore_case)
     except (OSError, UnicodeError) as exc:
         print(f"Could not read CSV: {exc}", file=sys.stderr)
         return 2
