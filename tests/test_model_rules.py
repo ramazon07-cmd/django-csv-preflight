@@ -113,6 +113,16 @@ class ModelRulesTests(unittest.TestCase):
         _, lines = self.run_command(VALID_ROW | {"email": ""}, required=["email"])
         self.assertEqual(lines, ["Line 2: Required value is blank: email"])
 
+    def test_max_issues(self):
+        rows = [VALID_ROW | {"student_id": f"S{number}", "name": ""} for number in range(5)]
+        blank_names = [f"Line {line}: Required value is blank: name" for line in range(2, 7)]
+        for limit, expected in ((2, [*blank_names[:2], "3 more issue(s) not shown."]), (6, blank_names)):
+            with self.subTest(limit=limit):
+                error, lines = self.run_command(*rows, max_issues=limit)
+                self.assertEqual(lines, expected)
+                self.assertEqual(str(error), "5 issue(s) found.")
+                self.assertEqual(error.returncode, 1)
+
     def test_field_with_database_default_is_optional(self):
         import django
         from django.db import models
