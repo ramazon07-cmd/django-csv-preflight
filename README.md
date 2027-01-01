@@ -4,7 +4,7 @@
 
 Django CSV Preflight checks a CSV before you import it. It reports missing or duplicate headers, blank required values, duplicate IDs, and rows with the wrong number of fields. Each row-level issue points back to its physical line in the file. In a Django project it can also take the rules from your model.
 
-**Python 3.10+ · No dependencies for the standalone CLI · [MIT license](LICENSE)**
+**Python 3.10+ · No dependencies for the standalone CLI · [MIT license](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/LICENSE)**
 
 ## Try it in 30 seconds
 
@@ -19,32 +19,32 @@ Line 3: Required value is blank: name
 Line 4: Duplicate value in student_id (first seen on line 2)
 ```
 
-Try [examples/valid.csv](examples/valid.csv) with the same flags for a passing run.
+Try [examples/valid.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/valid.csv) with the same flags for a passing run.
 
 ## Example files
 
 | File | Command | Output |
 | --- | --- | --- |
-| [students.csv](examples/students.csv) | `python3 -m csvpreflight.cli examples/students.csv --required name --unique student_id` | `Line 3: Required value is blank: name`<br>`Line 4: Duplicate value in student_id (first seen on line 2)` |
-| [valid.csv](examples/valid.csv) | `python3 -m csvpreflight.cli examples/valid.csv --required name --unique student_id` | `CSV passed.` |
-| [duplicate_headers.csv](examples/duplicate_headers.csv) | `python3 -m csvpreflight.cli examples/duplicate_headers.csv` | `Line 1: Duplicate column name` |
-| [blank_column_name.csv](examples/blank_column_name.csv) | `python3 -m csvpreflight.cli examples/blank_column_name.csv` | `Line 1: Blank column name` |
-| [row_field_counts.csv](examples/row_field_counts.csv) | `python3 -m csvpreflight.cli examples/row_field_counts.csv` | `Line 2: Expected 2 cells; got 1`<br>`Line 3: Expected 2 cells; got 3` |
-| [unclosed_quote.csv](examples/unclosed_quote.csv) | `python3 -m csvpreflight.cli examples/unclosed_quote.csv` | `Line 2: Invalid CSV: unexpected end of data` |
+| [students.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/students.csv) | `python3 -m csvpreflight.cli examples/students.csv --required name --unique student_id` | `Line 3: Required value is blank: name`<br>`Line 4: Duplicate value in student_id (first seen on line 2)` |
+| [valid.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/valid.csv) | `python3 -m csvpreflight.cli examples/valid.csv --required name --unique student_id` | `CSV passed.` |
+| [duplicate_headers.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/duplicate_headers.csv) | `python3 -m csvpreflight.cli examples/duplicate_headers.csv` | `Line 1: Duplicate column name: id` |
+| [blank_column_name.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/blank_column_name.csv) | `python3 -m csvpreflight.cli examples/blank_column_name.csv` | `Line 1: Blank column name` |
+| [row_field_counts.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/row_field_counts.csv) | `python3 -m csvpreflight.cli examples/row_field_counts.csv` | `Line 2: Expected 2 cells; got 1`<br>`Line 3: Expected 2 cells; got 3` |
+| [unclosed_quote.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/unclosed_quote.csv) | `python3 -m csvpreflight.cli examples/unclosed_quote.csv` | `Line 2: Invalid CSV: unexpected end of data` |
 
 ## Install
 
-In your project's virtual environment, install from GitHub. This package is not on PyPI.
+In your project's virtual environment:
 
 ```bash
-python -m pip install "git+https://github.com/ramazon07-cmd/django-csv-preflight.git"
+python -m pip install django-csv-preflight
 csv-preflight path/to/students.csv --required name --unique student_id
 ```
 
 ### Use it with Django
 
 ```bash
-python -m pip install "django-csv-preflight[django] @ git+https://github.com/ramazon07-cmd/django-csv-preflight.git"
+python -m pip install "django-csv-preflight[django]"
 ```
 
 Add `"csvpreflight"` to `INSTALLED_APPS`, then run:
@@ -91,7 +91,7 @@ Repeat `--required` and `--unique` to check more than one column. Values are tri
 
 ### Check columns together
 
-`--unique` looks at one column at a time. Use `--unique-together` when only the combination has to be unique. In [examples/marks.csv](examples/marks.csv) a student can have many marks, but only one per day:
+`--unique` looks at one column at a time. Use `--unique-together` when only the combination has to be unique. In [examples/marks.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/marks.csv) a student can have many marks, but only one per day:
 
 ```bash
 python3 -m csvpreflight.cli examples/marks.csv --unique-together student_id date
@@ -105,7 +105,7 @@ Put the file before the option, otherwise it counts as another column. Repeat th
 
 ### Check values against a pattern
 
-`--pattern` takes a column and a [regular expression](https://docs.python.org/3/library/re.html#regular-expression-syntax). In [examples/ids.csv](examples/ids.csv) the second ID should be `S02`:
+`--pattern` takes a column and a [regular expression](https://docs.python.org/3/library/re.html#regular-expression-syntax). In [examples/ids.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/ids.csv) the second ID should be `S02`:
 
 ```bash
 python3 -m csvpreflight.cli examples/ids.csv --pattern student_id "S\d{2}"
@@ -121,4 +121,4 @@ The whole value has to match, so `S013` would be reported too. Repeat the option
 
 Run the tests with `python3 -m unittest discover -s tests -v`. For bug reports, please include a small synthetic CSV, the command you ran, and the output you expected. Do not share real student or customer records.
 
-[Open an issue](https://github.com/ramazon07-cmd/django-csv-preflight/issues/new) · [Read the license](LICENSE)
+[Open an issue](https://github.com/ramazon07-cmd/django-csv-preflight/issues/new) · [Read the license](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/LICENSE)
