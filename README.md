@@ -55,6 +55,19 @@ python manage.py csv_preflight path/to/students.csv --required name --unique stu
 
 No models or migrations are needed. The command reads the file and reports issues; it does not import rows or check them against existing database records.
 
+### Read a different encoding
+
+The default is `utf-8-sig`, which accepts UTF-8 files with or without a BOM.
+Specify the encoding explicitly for other files:
+
+```bash
+csv-preflight path/to/students.csv --encoding cp1251 --required name
+python manage.py csv_preflight path/to/students.csv --encoding cp1251 --required name
+```
+
+Unknown or unsupported text encodings produce an error with exit code `2`.
+The tool does not guess the encoding or change the file.
+
 ### Take the rules from a model
 
 Add `--model` to use the rules you already wrote in a Django model:

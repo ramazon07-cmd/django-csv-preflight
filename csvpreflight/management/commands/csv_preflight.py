@@ -1,7 +1,7 @@
 from django.apps import apps
 from django.core.management.base import BaseCommand, CommandError
 
-from csvpreflight.cli import add_arguments, check
+from csvpreflight.cli import UnknownEncodingError, add_arguments, check
 from csvpreflight.model_rules import rules_from_model
 
 
@@ -24,8 +24,8 @@ class Command(BaseCommand):
         rules = rules_from_model(get_model(options["model"])) if options["model"] else {}
         rules["required"] = [*options["required"], *rules.get("required", [])]
         try:
-            issues = check(options["path"], unique=options["unique"], **rules)
-        except (OSError, UnicodeError) as exc:
+            issues = check(options["path"], encoding=options["encoding"], unique=options["unique"], **rules)
+        except (OSError, UnicodeError, UnknownEncodingError) as exc:
             raise CommandError(f"Could not read CSV: {exc}", returncode=2) from exc
         for issue in issues:
             self.stderr.write(str(issue))
