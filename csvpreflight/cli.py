@@ -6,6 +6,7 @@ from importlib import metadata
 from pathlib import Path
 
 from .core import validate
+from .output import format_result
 
 
 class ColumnGroup(argparse.Action):
@@ -46,6 +47,7 @@ def add_arguments(parser):
                         help="Report rows that repeat the values of two or more columns. Put the path first.")
     parser.add_argument("--pattern", nargs=2, action=ColumnPattern, default=[], metavar=("COLUMN", "REGEX"),
                         help="Report values in this column that do not fully match the pattern.")
+    parser.add_argument("--format", choices=("text", "json"), default="text")
 
 
 def check(path, **rules):
@@ -68,6 +70,9 @@ def main(argv=None):
     except (OSError, UnicodeError) as exc:
         print(f"Could not read CSV: {exc}", file=sys.stderr)
         return 2
+    if args.format == "json":
+        print(format_result(issues, args.format))
+        return int(bool(issues))
     for issue in issues:
         print(issue, file=sys.stderr)
     if not issues:

@@ -32,6 +32,52 @@ Try [examples/valid.csv](https://github.com/ramazon07-cmd/django-csv-preflight/b
 | [row_field_counts.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/row_field_counts.csv) | `python3 -m csvpreflight.cli examples/row_field_counts.csv` | `Line 2: Expected 2 cells; got 1`<br>`Line 3: Expected 2 cells; got 3` |
 | [unclosed_quote.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/unclosed_quote.csv) | `python3 -m csvpreflight.cli examples/unclosed_quote.csv` | `Line 2: Invalid CSV: unexpected end of data` |
 
+For scripts, use `--format json` instead of the default text output:
+
+```bash
+csv-preflight examples/students.csv --required name --unique student_id --format json
+```
+
+```json
+{
+  "valid": false,
+  "issues": [
+    {"line": 3, "code": "required_blank", "column": "name", "message": "Required value is blank: name"},
+    {"line": 4, "code": "duplicate_value", "column": "student_id", "message": "Duplicate value in student_id (first seen on line 2)"}
+  ]
+}
+```
+
+JSON results are one object on stdout. The `valid` field is `true` only when
+`issues` is empty. Each issue has its physical `line`, stable `code`, nullable
+`column`, and human-readable `message`. For `--unique-together` issues,
+`column` is `null` and the message names the columns:
+
+| Code | Meaning |
+| --- | --- |
+| `missing_header` | The file has no header row. |
+| `blank_column_name` | A header cell is blank. |
+| `duplicate_column_name` | A header name occurs more than once. |
+| `missing_column` | A rule names a column not in the file. |
+| `row_length_mismatch` | A row has a different number of cells than the header. |
+| `required_blank` | A required value is blank or whitespace-only. |
+| `duplicate_value` | A value repeats in a unique column. |
+| `invalid_csv` | The CSV parser rejected the file. |
+| `duplicate_combination` | A combination of values repeats in a unique-together group. |
+| `pattern_mismatch` | A value does not match a column's pattern. |
+| `invalid_value` | A Django model field or custom `checks` rule rejected a non-blank value. |
+
+The first eight codes cover basic CSV validation. The next two apply to
+`--unique-together` and `--pattern`; `invalid_value` is used by model-based
+validation and custom `checks` rules. Text output remains the default. File read
+or encoding errors still write their message to stderr, produce no JSON, and
+exit with code `2`.
+
+When constructing an `Issue` directly in Python, `code` and `column` default to
+`None`. Equality and hashing continue to use only `line` and `message`. If an
+issue without a code is formatted as JSON, its `code` is `null`; issues returned
+by `validate` always have one of the stable codes above.
+
 ## Install
 
 In your project's virtual environment:
@@ -52,6 +98,9 @@ Add `"csvpreflight"` to `INSTALLED_APPS`, then run:
 ```bash
 python manage.py csv_preflight path/to/students.csv --required name --unique student_id
 ```
+
+The Django command supports the same `--format json` option and JSON schema as
+the standalone command.
 
 No models or migrations are needed. The command reads the file and reports issues; it does not import rows or check them against existing database records.
 

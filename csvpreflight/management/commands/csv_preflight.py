@@ -1,8 +1,11 @@
+from argparse import SUPPRESS
+
 from django.apps import apps
 from django.core.management.base import BaseCommand, CommandError
 
 from csvpreflight.cli import add_arguments, check, compile_pattern
 from csvpreflight.model_rules import rules_from_model
+from csvpreflight.output import format_result
 
 
 def get_model(label):
@@ -18,6 +21,10 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         add_arguments(parser)
+        if parser.allow_abbrev:
+            # These used to abbreviate Django's --force-color before --format was added.
+            parser.add_argument("--f", "--fo", "--for", dest="force_color", action="store_true",
+                                default=SUPPRESS, help=SUPPRESS)
         parser.add_argument("--model", metavar="APP.MODEL", help="Also use the rules of this model, like school.Student")
 
     def handle(self, *args, **options):
@@ -32,6 +39,11 @@ class Command(BaseCommand):
             issues = check(options["path"], unique=options["unique"], **rules)
         except (OSError, UnicodeError) as exc:
             raise CommandError(f"Could not read CSV: {exc}", returncode=2) from exc
+        if options["format"] == "json":
+            self.stdout.write(format_result(issues, options["format"]))
+            if issues:
+                raise CommandError(f"{len(issues)} issue(s) found.")
+            return
         for issue in issues:
             self.stderr.write(str(issue))
         if issues:
