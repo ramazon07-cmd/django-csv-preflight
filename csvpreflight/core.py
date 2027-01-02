@@ -1,13 +1,17 @@
 """Read-only CSV validation."""
 import csv
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
 class Issue:
+    """A validation issue, with optional metadata excluded from equality and hashing."""
+
     line: int
     message: str
+    code: str | None = field(default=None, compare=False, repr=False)
+    column: str | None = field(default=None, compare=False, repr=False)
 
     def __str__(self):
         return f"Line {self.line}: {self.message}"
@@ -37,9 +41,9 @@ def validate(stream, *, required=(), unique=(), unique_together=(), patterns=(),
         header = next(reader, [])
         header = [column.strip().removeprefix("\ufeff") for column in header]
         if not header or not any(header):
-            return [Issue(1, "Missing header")]
+            return [Issue(1, "Missing header", "missing_header")]
         if any(not column for column in header):
-            return [Issue(1, "Blank column name")]
+            return [Issue(1, "Blank column name", "blank_column_name")]
         seen_columns = set()
         duplicate_columns = []
         for column in header:
@@ -51,12 +55,12 @@ def validate(stream, *, required=(), unique=(), unique_together=(), patterns=(),
 
         if duplicate_columns:
             return [
-                Issue(1, f"Duplicate column name: {column}")
+                Issue(1, f"Duplicate column name: {column}", "duplicate_column_name", column)
                 for column in dict.fromkeys(header)
                 if column in duplicate_columns
             ]
         for column in sorted(set(required + unique).union(compiled, *unique_together) - set(header)):
-            issues.append(Issue(1, f"Missing column: {column}"))
+            issues.append(Issue(1, f"Missing column: {column}", "missing_column", column))
         if issues:
             return issues
         lookup = {column: index for index, column in enumerate(header)}
@@ -73,11 +77,11 @@ def validate(stream, *, required=(), unique=(), unique_together=(), patterns=(),
             if not row:
                 continue
             if len(row) != len(header):
-                issues.append(Issue(line, f"Expected {len(header)} cells; got {len(row)}"))
+                issues.append(Issue(line, f"Expected {len(header)} cells; got {len(row)}", "row_length_mismatch"))
                 continue
             for column in required:
                 if not row[lookup[column]].strip():
-                    issues.append(Issue(line, f"Required value is blank: {column}"))
+                    issues.append(Issue(line, f"Required value is blank: {column}", "required_blank", column))
             for column in unique:
                 value = row[lookup[column]].strip()
                 if not value:
@@ -85,7 +89,8 @@ def validate(stream, *, required=(), unique=(), unique_together=(), patterns=(),
                 key = (normalize or {}).get(column, str)(value)
                 previous = seen[column].setdefault(key, line)
                 if previous != line:
-                    issues.append(Issue(line, f"Duplicate value in {column} (first seen on line {previous})"))
+                    issues.append(Issue(line, f"Duplicate value in {column} (first seen on line {previous})",
+                                        "duplicate_value", column))
             for columns in unique_together:
                 values = tuple(row[lookup[column]].strip() for column in columns)
                 if not all(values):
@@ -93,15 +98,18 @@ def validate(stream, *, required=(), unique=(), unique_together=(), patterns=(),
                 previous = seen_together[columns].setdefault(values, line)
                 if previous != line:
                     names = ", ".join(columns)
-                    issues.append(Issue(line, f"Duplicate values in {names} (first seen on line {previous})"))
+                    issues.append(Issue(line, f"Duplicate values in {names} (first seen on line {previous})",
+                                        "duplicate_combination"))
             for column, regexes in compiled.items():
                 value = row[lookup[column]].strip()
                 if value and not all(regex.fullmatch(value) for regex in regexes):
-                    issues.append(Issue(line, f"Value does not match the pattern: {column}"))
+                    issues.append(Issue(line, f"Value does not match the pattern: {column}",
+                                        "pattern_mismatch", column))
             for column, find_errors in checks.items():
                 value = row[lookup[column]].strip()
                 if value:
-                    issues.extend(Issue(line, f"Invalid value in {column}: {error}") for error in find_errors(value))
+                    issues.extend(Issue(line, f"Invalid value in {column}: {error}", "invalid_value", column)
+                                   for error in find_errors(value))
     except csv.Error as exc:
-        issues.append(Issue(line, f"Invalid CSV: {exc}"))
+        issues.append(Issue(line, f"Invalid CSV: {exc}", "invalid_csv"))
     return issues

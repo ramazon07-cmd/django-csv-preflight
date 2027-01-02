@@ -73,6 +73,22 @@ class ModelRulesTests(unittest.TestCase):
             return error, output.getvalue().splitlines()
         return None, output.getvalue().splitlines()
 
+    def run_json_command(self, *rows, model="csvpreflight.Student", **options):
+        """Return the error and separate streams for a CSV made from ``rows``."""
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+
+        lines = [",".join(rows[0]), *(",".join(row.values()) for row in rows)]
+        self.path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        try:
+            call_command("csv_preflight", str(self.path), model=model, stdout=stdout, stderr=stderr,
+                         format="json", **options)
+        except CommandError as error:
+            return error, stdout.getvalue(), stderr.getvalue()
+        return None, stdout.getvalue(), stderr.getvalue()
+
     def test_file_with_only_required_columns_passes(self):
         self.assertEqual(self.run_command(VALID_ROW), (None, ["CSV passed."]))
 
@@ -148,3 +164,30 @@ class ModelRulesTests(unittest.TestCase):
                 error, _ = self.run_command(VALID_ROW, model=label)
                 self.assertIn(f"Unknown model: {label}", str(error))
                 self.assertEqual(error.returncode, 2)
+
+    def test_json_valid_file(self):
+        error, stdout, stderr = self.run_json_command(VALID_ROW)
+        self.assertIsNone(error)
+        self.assertEqual(json.loads(stdout), {"valid": True, "issues": []})
+        self.assertEqual(stderr, "")
+
+    def test_json_model_issue_has_invalid_value_code(self):
+        error, stdout, stderr = self.run_json_command(VALID_ROW | {"grade": "ninth"})
+        self.assertEqual(error.returncode, 1)
+        payload = json.loads(stdout)
+        self.assertFalse(payload["valid"])
+        self.assertEqual(payload["issues"][0]["code"], "invalid_value")
+        self.assertEqual(payload["issues"][0]["column"], "grade")
+        self.assertEqual(stderr, "")
+
+    def test_json_read_error_has_empty_stdout_and_exit_two(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+
+        missing = self.path.parent / "missing.csv"
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with self.assertRaises(CommandError) as raised:
+            call_command("csv_preflight", str(missing), format="json", stdout=stdout, stderr=stderr)
+        self.assertEqual(raised.exception.returncode, 2)
+        self.assertEqual(stdout.getvalue(), "")
