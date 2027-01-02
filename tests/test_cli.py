@@ -1,21 +1,15 @@
 import io
-import sys
-import unittest
-from contextlib import redirect_stderr, redirect_stdout
-from importlib import metadata
-from types import SimpleNamespace
-from unittest.mock import patch
-
-from csvpreflight.cli import check, main
 import json
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from importlib import metadata
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
-from csvpreflight.cli import main
+from csvpreflight.cli import check, main
 from csvpreflight.core import Issue
 
 

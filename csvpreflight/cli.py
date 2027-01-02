@@ -40,9 +40,6 @@ class ColumnPattern(argparse.Action):
 
 def add_arguments(parser):
     parser.add_argument("path", type=Path, help="UTF-8 CSV to check, or - for standard input")
-    parser.add_argument("--required", action="append", default=[], metavar="COLUMN")
-    parser.add_argument("--unique", action="append", default=[], metavar="COLUMN")
-    parser.add_argument("path", type=Path, help="UTF-8 CSV to check")
     parser.add_argument("--required", action="append", default=[], metavar="COLUMN",
                         help="Report blank values in this column. Repeat for more columns.")
     parser.add_argument("--unique", action="append", default=[], metavar="COLUMN",
