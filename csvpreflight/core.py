@@ -43,7 +43,7 @@ def validate(stream, *, required=(), unique=(), unique_together=(), patterns=(),
         if not header or not any(header):
             return [Issue(1, "Missing header", "missing_header")]
         if any(not column for column in header):
-            return [Issue(1, "Blank column name", "blank_column_name")]
+            return [Issue(1, f"Blank column name at position {position}", "blank_column_name") for position, column in enumerate(header, 1) if not column]
         seen_columns = set()
         duplicate_columns = []
         for column in header:

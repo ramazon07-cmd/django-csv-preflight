@@ -40,7 +40,17 @@ class ValidationTests(unittest.TestCase):
 
     def test_missing_header(self):
         self.assertEqual(self.check(""), [Issue(1, "Missing header", "missing_header")])
+        
+    def test_blank_column_position(self):
+        issues = self.check("id,name,\n1,Ali,\n")
+        self.assertEqual([str(issue) for issue in issues], ["Line 1: Blank column name at position 3"])
+        self.assertEqual(issues[0].code, "blank_column_name")
 
+    def test_multiple_blank_column_positions(self):
+        issues = self.check("id,,name, \n1,,Ali,\n")
+        self.assertEqual([str(issue) for issue in issues], ["Line 1: Blank column name at position 2", "Line 1: Blank column name at position 4"])
+        self.assertEqual([issue.code for issue in issues], ["blank_column_name", "blank_column_name"])
+        
     def test_missing_column(self):
         self.assertEqual(self.check("name\nAli\n", unique=["id"]),
                          [Issue(1, "Missing column: id", "missing_column", "id")])
@@ -102,7 +112,7 @@ class ValidationTests(unittest.TestCase):
 
     def test_blank_column_name(self):
         self.assertEqual(self.check("id,\n1,2\n"),
-                         [Issue(1, "Blank column name", "blank_column_name")])
+                         [Issue(1, "Blank column name at position 2", "blank_column_name")])
 
     def test_invalid_csv(self):
         issues = self.check('id,name\n1,"oops')
