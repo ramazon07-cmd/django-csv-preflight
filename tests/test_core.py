@@ -112,7 +112,7 @@ class ValidationTests(unittest.TestCase):
 
     def test_blank_column_name(self):
         self.assertEqual(self.check("id,\n1,2\n"),
-                         [Issue(1, "Blank column name", "blank_column_name")])
+                         [Issue(1, "Blank column name at position 2", "blank_column_name")])
 
     def test_invalid_csv(self):
         issues = self.check('id,name\n1,"oops')
