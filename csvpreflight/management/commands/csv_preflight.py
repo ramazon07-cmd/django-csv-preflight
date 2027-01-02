@@ -1,7 +1,7 @@
 from django.apps import apps
 from django.core.management.base import BaseCommand, CommandError
 
-from csvpreflight.cli import add_arguments, check
+from csvpreflight.cli import add_arguments, check, compile_pattern
 from csvpreflight.model_rules import rules_from_model
 
 
@@ -23,6 +23,11 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         rules = rules_from_model(get_model(options["model"])) if options["model"] else {}
         rules["required"] = [*options["required"], *rules.get("required", [])]
+        rules["unique_together"] = options["unique_together"]
+        try:  # call_command() does not send keyword arguments through the parser.
+            rules["patterns"] = [compile_pattern(*pattern) for pattern in options["pattern"]]
+        except ValueError as exc:
+            raise CommandError(str(exc), returncode=2) from exc
         try:
             issues = check(options["path"], unique=options["unique"], **rules)
         except (OSError, UnicodeError) as exc:

@@ -107,11 +107,24 @@ class ModelRulesTests(unittest.TestCase):
     def test_foreign_key_column_is_not_checked(self):
         self.assertEqual(self.run_command(VALID_ROW | {"school": "Demo School"}), (None, ["CSV passed."]))
 
+    def test_pattern(self):
+        _, lines = self.run_command(VALID_ROW, pattern=[["language", "[a-z]{3}"]])
+        self.assertEqual(lines, ["Line 2: Value does not match the pattern: language"])
+
+    def test_broken_pattern_is_found_before_the_file_is_opened(self):
+        from django.core.management import CommandError, call_command
+
+        with self.assertRaisesRegex(CommandError, "invalid pattern for name: ") as raised:
+            call_command("csv_preflight", str(self.path), pattern=[["name", "("]])
+        self.assertEqual(raised.exception.returncode, 2)
+
     def test_options_add_to_model_rules(self):
         _, lines = self.run_command(VALID_ROW | {"email": ""}, required=["email"], unique=["city"])
         self.assertEqual(lines, ["Line 1: Missing column: city"])
         _, lines = self.run_command(VALID_ROW | {"email": ""}, required=["email"])
         self.assertEqual(lines, ["Line 2: Required value is blank: email"])
+        _, lines = self.run_command(VALID_ROW, VALID_ROW | {"student_id": "S02"}, unique_together=[["name", "joined"]])
+        self.assertEqual(lines, ["Line 3: Duplicate values in name, joined (first seen on line 2)"])
 
     def test_field_with_database_default_is_optional(self):
         import django
