@@ -32,6 +32,12 @@ Try [examples/valid.csv](https://github.com/ramazon07-cmd/django-csv-preflight/b
 | [row_field_counts.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/row_field_counts.csv) | `python3 -m csvpreflight.cli examples/row_field_counts.csv` | `Line 2: Expected 2 cells; got 1`<br>`Line 3: Expected 2 cells; got 3` |
 | [unclosed_quote.csv](https://github.com/ramazon07-cmd/django-csv-preflight/blob/main/examples/unclosed_quote.csv) | `python3 -m csvpreflight.cli examples/unclosed_quote.csv` | `Line 2: Invalid CSV: unexpected end of data` |
 
+Use `-` to read from standard input instead of a file:
+
+```bash
+cat examples/students.csv | python3 -m csvpreflight.cli - --required name --unique student_id
+```
+
 For scripts, use `--format json` instead of the default text output:
 
 ```bash
